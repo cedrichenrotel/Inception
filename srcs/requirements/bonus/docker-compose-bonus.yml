@@ -1,0 +1,24 @@
+services:
+  siteweb:
+    build: ./requirements/bonus/siteweb
+    image: siteweb:1.0
+    pull_policy: build
+    container_name: siteweb
+    networks:
+      - inception
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  adminer:
+    build: ./requirements/bonus/adminer
+    image: adminer:1.0
+    pull_policy: build
+    container_name: adminer
+    networks:
+      - inception
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+    depends_on:
+      - mariadb
