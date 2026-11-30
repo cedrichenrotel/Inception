@@ -1,10 +1,10 @@
 FROM debian:bookworm
 
-RUN apt-get update && \
-    apt-get install --no-install-recommends -y mariadb-server && \
-    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
-    mkdir -p /run/mysqld && \
-    chown mysql:mysql /run/mysqld
+RUN apt-get update 
+RUN apt-get install --no-install-recommends -y mariadb-server 
+RUN rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* 
+RUN mkdir -p /run/mysqld 
+RUN chown mysql:mysql /run/mysqld
 
 COPY conf/50-server.cnf \
     /etc/mysql/mariadb.conf.d/50-server.cnf
