@@ -6,7 +6,7 @@ DB_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
 
 
 if [ ! -d "/var/lib/mysql/$MYSQL_DATABASE" ]; then
-    echo "création de la base..."
+    echo "create database..."
 
     mariadbd &
 

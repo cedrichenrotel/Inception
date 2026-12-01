@@ -98,7 +98,7 @@ driver and `driver_opts` pointing to `~/data/mariadb` and `~/data/wordpress`.
 These files are not in the git repository and must be created by hand:
 
 - `srcs/.env` with: `DOMAIN_NAME`, `MYSQL_DATABASE`, `MYSQL_USER`, `WP_TITLE`,
-  `WP_ADMIN_USER`, `WP_ADMIN_EMAIL`, `WP_USER`, `WP_USER_EMAIL`.
+  `WP_ADMIN_NAME`, `WP_ADMIN_EMAIL`, `WP_USER_NAME`, `WP_USER_EMAIL`.
 - `secrets/db_password.txt`: password of the database user.
 - `secrets/db_root_password.txt`: password of the MariaDB root user.
 - `secrets/credentials.txt`: passwords of the WordPress users.
@@ -121,6 +121,79 @@ These files are not in the git repository and must be created by hand:
 - Adminer (bonus): `http://cehenrot.42.fr:8081` (server: `mariadb`)
 
 The TLS certificate is self-signed, so the browser shows a warning the first time.
+
+### Useful checks
+
+Containers and images:
+
+```bash
+docker ps                                   # the 3 containers are Up, mariadb is (healthy)
+docker images                               # my images (nginx, wordpress, mariadb) + debian:bookworm
+grep FROM srcs/requirements/*/Dockerfile    # every image starts from debian:bookworm
+docker compose -f srcs/docker-compose.yml logs    # logs of all services
+docker top wordpress                        # php-fpm master (root) + workers (www-data)
+cat /etc/hosts                              # cehenrot.42.fr -> 127.0.0.1
+```
+
+HTTPS and TLS:
+
+```bash
+curl -k https://cehenrot.42.fr              # HTTPS works (-k: accept the self-signed certificate)
+curl http://cehenrot.42.fr                  # HTTP is refused (port 80 is closed)
+openssl s_client -connect cehenrot.42.fr:443 -tls1_2 </dev/null    # TLSv1.2: accepted
+openssl s_client -connect cehenrot.42.fr:443 -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' </dev/null    # TLSv1.1: refused
+```
+
+Volumes and persistence:
+
+```bash
+docker volume ls                            # srcs_volume_mariadb, srcs_volume_wordpress
+docker volume inspect srcs_volume_mariadb   # "device": /home/<login>/data/mariadb
+ls ~/data/mariadb ~/data/wordpress          # the data on the host
+make down && make                           # recreate the containers: posts and users are still there
+docker exec wordpress wp post list --allow-root --path=/var/www/html    # list the posts
+```
+
+Automatic restart:
+
+```bash
+docker exec nginx nginx -s stop             # simulate a crash
+docker ps                                   # nginx is "Up a few seconds"
+docker inspect nginx --format '{{.RestartCount}}'    # number of restarts
+```
+
+MariaDB health:
+
+```bash
+docker exec mariadb mariadb-admin ping --silent; echo $?    # 0 = MariaDB answers
+```
+
+No password in the repository:
+
+```bash
+grep -rn "password" srcs/requirements/      # only variables, no real value
+cat .gitignore                              # secrets/ and srcs/.env are ignored
+git ls-files | grep -E "secrets|\.env"      # prints nothing
+```
+
+### Check the database
+
+Open the MariaDB client inside the `mariadb` container (user from `MYSQL_USER`,
+password from `secrets/db_password.txt`):
+
+```bash
+docker exec -it mariadb mariadb -u wpuser -p
+```
+
+Then, in the MariaDB client:
+
+```sql
+SHOW DATABASES;                        -- list the databases: wordpress must be there
+USE wordpress;                         -- select the wordpress database
+SHOW TABLES;                           -- list the tables: wp_users, wp_posts...
+SELECT user_login FROM wp_users;       -- show the WordPress users
+exit
+```
 
 More details: see `USER_DOC.md` (users) and `DEV_DOC.md` (developers).
 
