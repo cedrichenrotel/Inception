@@ -8,6 +8,7 @@ all:
 	$(DOCKER_COMP) up -d --build
 
 bonus:
+	mkdir -p ~/data/mariadb ~/data/wordpress
 	$(DOCKER_COMP_BONUS) up -d --build
 
 down:
@@ -19,7 +20,8 @@ clean:
 fclean:
 	$(DOWN) --rmi all -v
 	sudo rm -rf ~/data
+	docker system prune -af
 
 re: fclean all
 
-.PHONY: all down clean fclean re
+.PHONY: all down clean fclean re bonus
