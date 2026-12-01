@@ -2,7 +2,7 @@ FROM debian:bookworm
 
 RUN apt-get update 
 RUN apt-get upgrade -y 
-RUN apt install php-fpm php-mysql curl -y
+RUN apt install php-fpm php-mysql php-zip curl -y
 
 RUN curl -o /usr/local/bin/wp \
     https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
