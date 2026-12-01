@@ -18,7 +18,7 @@ clean:
 
 fclean:
 	$(DOWN) --rmi all -v
-	rm -rf ~/data
+	sudo rm -rf ~/data
 
 re: fclean all
 
