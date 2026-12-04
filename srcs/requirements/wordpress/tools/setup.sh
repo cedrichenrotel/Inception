@@ -6,6 +6,13 @@ WP_USER_PASSWORD=$(cat /run/secrets/wp_user_password)
 
 mkdir -p /var/www/html
 cd /var/www/html
+# Subject rule: the admin username must not contain "admin" (any case)
+# grep -i: ignore case, -q: quiet (no output, only the exit status)
+# >&2: print the error on stderr (visible with: docker logs wordpress)
+if echo "$WP_ADMIN_NAME" || grep -qi "admin"; then
+    echo "Error: WP_ADMIN_NAME must not contain 'admin' (subject rule)" >&2
+    exit 1
+fi 
 
 if [ ! -f "wp-config.php" ]; then
     wp core download --allow-root
