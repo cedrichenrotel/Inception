@@ -23,17 +23,24 @@ services:
     networks:
       - inception
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     restart: unless-stopped
     env_file: .env
     secrets:
       - db_password
-      - credentials
+      - wp_admin_password
+      - wp_user_password
   mariadb:
     build: ./requirements/mariadb
     image: mariadb:1.0
     pull_policy: build
     container_name: mariadb
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping --silent || exit 1"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
     env_file: .env
     secrets:
       - db_password
@@ -53,8 +60,10 @@ secrets:
     file: ../secrets/db_password.txt
   db_root_password:
     file: ../secrets/db_root_password.txt
-  credentials:
-    file: ../secrets/credentials.txt
+  wp_admin_password:
+      file: ../secrets/wp_admin.txt
+  wp_user_password:
+    file: ../secrets/wp_user.txt
 
 volumes:
   volume_wordpress:

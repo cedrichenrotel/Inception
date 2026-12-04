@@ -1,7 +1,8 @@
 #!/bin/bash
 
 DB_PASSWORD=$(cat /run/secrets/db_password)
-. /run/secrets/credentials
+WP_ADMIN_PASSWORD=$(cat /run/secrets/wp_admin_password)
+WP_USER_PASSWORD=$(cat /run/secrets/wp_user_password)
 
 mkdir -p /var/www/html
 cd /var/www/html

@@ -12,10 +12,6 @@ COPY tools/init.sh /usr/local/bin/
 
 EXPOSE 3306
 
-HEALTHCHECK --start-period=5m \
-  CMD mariadb-admin ping --silent || exit 1
-
-
 RUN chmod +x /usr/local/bin/init.sh
 
 CMD ["init.sh"]
