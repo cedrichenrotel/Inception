@@ -101,7 +101,8 @@ These files are not in the git repository and must be created by hand:
   `WP_ADMIN_NAME`, `WP_ADMIN_EMAIL`, `WP_USER_NAME`, `WP_USER_EMAIL`.
 - `secrets/db_password.txt`: password of the database user.
 - `secrets/db_root_password.txt`: password of the MariaDB root user.
-- `secrets/credentials.txt`: passwords of the WordPress users.
+- `secrets/wp_admin.txt`: password of the WordPress administrator.
+- `secrets/wp_user.txt`: password of the second WordPress user.
 
 ### Commands
 
@@ -209,13 +210,27 @@ More details: see `USER_DOC.md` (users) and `DEV_DOC.md` (developers).
 
 ### Use of AI
 
-I used Claude (Anthropic) as a **mentor**, not as a code generator:
+I used Claude (Anthropic) throughout the whole project, as a **teacher**:
 
-- to explain concepts step by step (containers, PID 1, volumes, secrets,
-  networks, TLS, FastCGI);
-- to help me understand error messages and debug (for example the NGINX
-  resolver to follow the IP of the WordPress container);
-- to translate this documentation into English (I wrote it in French).
+- **Guidance while writing the code**: it led me step by step through each
+  service (Dockerfiles, configuration files, scripts, `docker-compose.yml`,
+  Makefile), with hints and small examples. I typed the project files myself.
+- **Explanations**: it explained every line of my files and the concepts
+  behind them (containers, PID 1 and `exec`, volumes, secrets, networks, TLS,
+  FastCGI, php-fpm pools). I asked it to explain again, more simply, until I
+  could explain each line in my own words.
+- **Code review and debugging**: it reviewed my files, pointed out errors
+  (for example images without an explicit tag, or NGINX keeping the old IP of
+  the WordPress container → fixed with `resolver 127.0.0.11`), and helped me
+  read error messages and container logs.
+- **Documentation**: it translated my documentation into English, and wrote
+  parts of `DEV_DOC.md` (the tables describing the `.env` variables and the
+  secret files).
+- **Mock evaluation**: it simulated a peer evaluation with the official grading
+  scale, asking me the defense questions.
 
-I wrote the Dockerfiles, configuration files and scripts myself, and I checked
-and tested every part.
+How I checked what the AI produced: I rebuilt and ran the stack after each
+change (`make`, `docker ps`, `docker logs`), tested in the VM (the website over
+HTTPS, port 80 closed, TLS versions, both WordPress logins, persistence after a
+restart, PID 1 with `docker top`), and compared its answers with the official
+documentation listed above.

@@ -56,16 +56,20 @@ files, ignored by git:
 | File                           | Content                                                  |
 |--------------------------------|----------------------------------------------------------|
 | `srcs/.env`                    | user names, emails, domain, database name (no passwords) |
-| `secrets/credentials.txt`      | `WP_ADMIN_PASSWORD` and `WP_USER_PASSWORD`               |
+| `secrets/wp_admin.txt`         | password of the WordPress administrator                  |
+| `secrets/wp_user.txt`          | password of the second WordPress user                    |
 | `secrets/db_password.txt`      | password of the database user (`MYSQL_USER`)             |
 | `secrets/db_root_password.txt` | password of the MariaDB `root` user                      |
 
+Each file in `secrets/` contains **only** the password. To read one:
+`cat secrets/wp_admin.txt`.
+
 WordPress accounts:
 
-- **Administrator**: login = `WP_ADMIN_NAME` in `srcs/.env`, password =
-  `WP_ADMIN_PASSWORD` in `secrets/credentials.txt`.
-- **Second user** (role *author*): login = `WP_USER_NAME`, password =
-  `WP_USER_PASSWORD`.
+- **Administrator**: login = `WP_ADMIN_NAME` in `srcs/.env`, password in
+  `secrets/wp_admin.txt`.
+- **Second user** (role *author*): login = `WP_USER_NAME` in `srcs/.env`,
+  password in `secrets/wp_user.txt`.
 
 To change a password:
 
