@@ -27,9 +27,12 @@ git clone <repository-url> inception && cd inception
 hand after each fresh clone, otherwise `docker compose` fails because the
 secret files do not exist.
 
-**`srcs/.env`**: non-secret settings, loaded with `env_file:`.
+**`srcs/.env`**: non-secret settings, loaded with `env_file:`. All the
+variables are required. The values below are working examples: you can copy
+them as they are, or choose your own.
 
-```dotenv
+```bash
+cat > srcs/.env <<'EOF'
 DOMAIN_NAME=cehenrot.42.fr
 
 # MARIADB
@@ -39,32 +42,50 @@ MYSQL_USER=wpuser
 # WORDPRESS
 WP_TITLE=Inception
 
-# WORDPRESS ADMIN (the name must not contain "admin" / "administrator")
-WP_ADMIN_NAME=<admin_login>
-WP_ADMIN_EMAIL=<admin_email>
+# WORDPRESS ADMIN (the name must not contain "admin")
+WP_ADMIN_NAME=cehenrot
+WP_ADMIN_EMAIL=cehenrot@student.fr
 
 # WORDPRESS USER
-WP_USER_NAME=<user_login>
-WP_USER_EMAIL=<user_email>
+WP_USER_NAME=cedric
+WP_USER_EMAIL=cedric@student.fr
+EOF
 ```
 
-**`secrets/`**: passwords, given to containers as Docker secrets.
+| Variable         | Used by            | Meaning                                              |
+|------------------|--------------------|------------------------------------------------------|
+| `DOMAIN_NAME`    | wordpress          | Site URL (`https://$DOMAIN_NAME`)                    |
+| `MYSQL_DATABASE` | mariadb, wordpress | Name of the WordPress database                       |
+| `MYSQL_USER`     | mariadb, wordpress | MariaDB user used by WordPress                       |
+| `WP_TITLE`       | wordpress          | Title of the site                                    |
+| `WP_ADMIN_NAME`  | wordpress          | Administrator login. Must **not** contain `admin` (any case): `setup.sh` stops with an error otherwise |
+| `WP_ADMIN_EMAIL` | wordpress          | Administrator email (must be a valid email format)  |
+| `WP_USER_NAME`   | wordpress          | Login of the second user (role *author*)             |
+| `WP_USER_EMAIL`  | wordpress          | Email of the second user (must differ from the admin's) |
+
+**`secrets/`**: passwords, given to containers as Docker secrets. Each file
+contains **only** the password (no `KEY=`, no newline needed). The scripts read
+them with `cat /run/secrets/<name>`.
 
 ```bash
 mkdir -p secrets
-printf '%s' '<db_user_password>'  > secrets/db_password.txt
-printf '%s' '<db_root_password>'  > secrets/db_root_password.txt
-cat > secrets/credentials.txt <<'EOF'
-WP_ADMIN_PASSWORD=<admin_password>
-WP_USER_PASSWORD=<user_password>
-EOF
+printf '%s' 'change_me_db'       > secrets/db_password.txt
+printf '%s' 'change_me_db_root'  > secrets/db_root_password.txt
+printf '%s' 'change_me_wp_boss'  > secrets/wp_admin.txt
+printf '%s' 'change_me_wp_user'  > secrets/wp_user.txt
 chmod 600 secrets/*
 ```
 
-- `db_password.txt` and `db_root_password.txt` contain **only** the password.
-  They are read with `cat`.
-- `credentials.txt` is **sourced** by `setup.sh` (`. /run/secrets/credentials`),
-  so it must use the shell format `KEY=value`, with no spaces around `=`.
+| File                   | Secret name in compose | Read by              | Password of                      |
+|------------------------|------------------------|----------------------|----------------------------------|
+| `db_password.txt`      | `db_password`          | mariadb, wordpress   | MariaDB user `MYSQL_USER`        |
+| `db_root_password.txt` | `db_root_password`     | mariadb              | MariaDB `root`                   |
+| `wp_admin.txt`         | `wp_admin_password`    | wordpress            | WordPress admin `WP_ADMIN_NAME`  |
+| `wp_user.txt`          | `wp_user_password`     | wordpress            | WordPress user `WP_USER_NAME`    |
+
+> If a variable was missing on the first start, fix `.env` and **delete the
+> data** before restarting (`make down && sudo rm -rf ~/data/* && make`):
+> `setup.sh` only installs WordPress when `wp-config.php` does not exist yet.
 
 ## 2. Build and launch
 
