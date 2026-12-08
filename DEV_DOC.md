@@ -67,14 +67,19 @@ EOF
 contains **only** the password (no `KEY=`, no newline needed). The scripts read
 them with `cat /run/secrets/<name>`.
 
+The commands below generate a random password in each file, so no password is
+ever written in this repository:
+
 ```bash
 mkdir -p secrets
-printf '%s' 'azerty'       > secrets/db_password.txt
-printf '%s' 'qwerty'  > secrets/db_root_password.txt
-printf '%s' 'qwerty'  > secrets/wp_admin.txt
-printf '%s' 'azerty'  > secrets/wp_user.txt
+for f in db_password db_root_password wp_admin wp_user; do
+  openssl rand -hex 16 > secrets/$f.txt
+done
 chmod 600 secrets/*
 ```
+
+To read a password later (for example to log in to WordPress):
+`cat secrets/wp_admin.txt`.
 
 | File                   | Secret name in compose | Read by              | Password of                      |
 |------------------------|------------------------|----------------------|----------------------------------|
