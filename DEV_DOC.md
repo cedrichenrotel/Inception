@@ -69,10 +69,10 @@ them with `cat /run/secrets/<name>`.
 
 ```bash
 mkdir -p secrets
-printf '%s' 'change_me_db'       > secrets/db_password.txt
-printf '%s' 'change_me_db_root'  > secrets/db_root_password.txt
-printf '%s' 'change_me_wp_boss'  > secrets/wp_admin.txt
-printf '%s' 'change_me_wp_user'  > secrets/wp_user.txt
+printf '%s' 'azerty'       > secrets/db_password.txt
+printf '%s' 'qwerty'  > secrets/db_root_password.txt
+printf '%s' 'qwerty'  > secrets/wp_admin.txt
+printf '%s' 'azerty'  > secrets/wp_user.txt
 chmod 600 secrets/*
 ```
 
